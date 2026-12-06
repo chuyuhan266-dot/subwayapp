@@ -25,6 +25,13 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 with st.sidebar:
+    if st.button('📖 프로젝트 설명서 보기'):
+        st.session_state['show_readme'] = not st.session_state.get(
+            'show_readme', False
+        )
+
+    st.divider()
+
     st.header('📅 조회 조건 설정')
 
     사용일자 = st.date_input(
@@ -37,20 +44,25 @@ with st.sidebar:
         '원하는 날짜를 선택하면 서울시 공공데이터 API에서 '
         '해당 날짜의 지하철 승하차 데이터를 조회합니다.'
     )
-
 st.markdown(
     "<h1 style='text-align: center;'>서울지하철 승하차 분석</h1>",
     unsafe_allow_html=True
 )
 
-with st.expander('📖 프로젝트 설명서 보기 (클릭해 보세요)'):
-    st.markdown("""
-    - 서울시 공공데이터 API를 활용하여 지하철 승하차 데이터를 분석합니다.
-    - 왼쪽 사이드바에서 날짜를 선택하면 해당 날짜의 데이터를 조회합니다.
-    - 주요 통계와 이용객 수 상위 10개 역의 데이터를 시각화합니다.
-    """)
+if st.session_state.get('show_readme', False):
+    readme_url = (
+        'https://raw.githubusercontent.com/'
+        'chuyuhan266-dot/subwayapp/main/README.md'
+    )
 
-    st.error('README.md 파일에서 더 자세한 프로젝트 설명을 볼수 있습니다. (우측 상단에 깃허브 아이콘 클릭)')
+    try:
+        readme_response = requests.get(readme_url, timeout=10)
+        readme_response.raise_for_status()
+        readme_response.encoding = 'utf-8'
+        st.markdown(readme_response.text)
+
+    except requests.exceptions.RequestException:
+        st.error('프로젝트 설명서를 불러올 수 없습니다.')
 
 st.divider()
 
